@@ -38,7 +38,9 @@ Markdown 渲染使用明确的 HTML 标签和属性白名单，移除脚本、�
 
 ## 迁移与维护
 
-按顺序应用 `migrations/0002_journal.sql`、`0003_import_existing_journal.sql` 和 `0004_journal_trash.sql`。后者只插入原有 Codex 日志一次，保留 `/blog/a-glass-website-with-codex/`，不会覆盖数据库中的后续编辑。原 Markdown 文件仍保留在仓库作为历史来源，公开页面以数据库为准，不在撤回时回退到文件内容。
+按顺序应用 `migrations/0002_journal.sql`、`0003_import_existing_journal.sql` 和 `0004_journal_trash.sql`。其中 `0003_import_existing_journal.sql` 只导入原有 Codex 日志一次，保留 `/blog/a-glass-website-with-codex/`，并保留数据库中的后续编辑。`0004_journal_trash.sql` 添加回收站的移入时间字段，为升级前已在回收站的日志从升级时刻起计算 30 天保留期。
+
+原 Markdown 文件仍保留在仓库作为历史来源，公开页面以数据库为准，不在撤回时回退到文件内容。
 
 `/blog/` 每页 20 篇，公开文章按文章日期排序；动态站点地图 `/sitemap-journal.xml` 仅包含已发布文章。
 
