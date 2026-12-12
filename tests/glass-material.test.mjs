@@ -50,6 +50,8 @@ test('glass updates on resize and route changes, shares cached maps, and release
     const {doc,win,flush}=env,button=doc.querySelector('button');installLiquidGlass(doc);installLiquidGlass(doc);await flush();
     assert.equal(doc.querySelectorAll('.liquid-glass-filters').length,1);assert.equal(doc.querySelectorAll('filter').length,1);assert.equal(env.encodes(),3);
     assert.equal(button.textContent,'Theme');assert.ok(button.style.getPropertyValue('--glass-optical-filter').startsWith('url('));
+    assert.equal(doc.querySelector('feGaussianBlur').getAttribute('stdDeviation'),'3');
+    assert.equal(doc.querySelector('feDisplacementMap').getAttribute('width'),'160');
     const second=button.cloneNode(true);second.removeAttribute('data-glass-rim');doc.body.appendChild(second);await flush();
     assert.equal(env.encodes(),3,'same geometry shares encoded maps');assert.equal(doc.querySelectorAll('filter').length,2);
     second.dataset.width='200';env.resize();await flush();assert.equal(env.encodes(),6);
@@ -57,6 +59,9 @@ test('glass updates on resize and route changes, shares cached maps, and release
     doc.querySelector('.liquid-glass-filters').remove();doc.dispatchEvent(new win.Event('astro:page-load'));await flush();
     assert.equal(doc.querySelectorAll('.liquid-glass-filters').length,1);assert.equal(doc.querySelectorAll('filter').length,1);assert.equal(env.encodes(),6);
     button.dataset.width='1000';button.dataset.height='500';env.resize();await flush();assert.equal(doc.querySelectorAll('filter').length,0);assert.equal(button.hasAttribute('data-glass-rim'),false);
+    const card=doc.createElement('a');card.className='post-card glass';doc.body.appendChild(card);await flush();
+    assert.equal(card.hasAttribute('data-glass-rim'),true);assert.equal(card.style.getPropertyValue('--glass-optical-filter'),'');
+    assert.equal(doc.querySelectorAll('filter').length,0,'reading cards keep native frosting');
   }finally{env.dom.window.close();}
 });
 

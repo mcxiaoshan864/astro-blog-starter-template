@@ -40,7 +40,7 @@ html.dark {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--material-blur)) var(--glass-optical-filter, brightness(1)) saturate(var(--glass-saturation));
+  backdrop-filter: var(--glass-optical-filter, blur(var(--material-blur))) saturate(var(--glass-saturation));
 }
 .glass {
   --material-fill: var(--panel);

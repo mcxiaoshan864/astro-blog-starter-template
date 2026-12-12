@@ -127,7 +127,10 @@ export function installLiquidGlass(doc: Document = document) {
             }
             const radius = clamp(parseFloat(style.borderTopLeftRadius) || 0, 0, Math.min(width, height) / 2);
             const density = Math.min(win.devicePixelRatio || 1, 2, 900 / width, 400 / height);
-            const key = [width, height, radius, density.toFixed(2)].join(':');
+            // Reading surfaces retain native frosting; small controls carry the lens.
+            const bends = refracts && element.classList.contains('glass-control');
+            const blur = parseFloat(style.getPropertyValue('--material-blur')) || 3;
+            const key = [width, height, radius, density.toFixed(2), bends, blur].join(':');
             if (known.get(element)?.key === key)
                 continue;
             clear(element);
@@ -141,7 +144,7 @@ export function installLiquidGlass(doc: Document = document) {
                 if (!context)
                     continue;
                 const encode = (data: Uint8ClampedArray) => { const image = context.createImageData(maps.columns, maps.rows); image.data.set(data); context.putImageData(image, 0, 0); return canvas.toDataURL(); };
-                pictures = { across: refracts ? encode(maps.across) : '', down: refracts ? encode(maps.down) : '', rim: encode(maps.rim), reach: maps.reach };
+                pictures = { across: bends ? encode(maps.across) : '', down: bends ? encode(maps.down) : '', rim: encode(maps.rim), reach: maps.reach };
                 cache.set(key, pictures);
                 if (cache.size > 24)
                     cache.delete(cache.keys().next().value!);
@@ -149,12 +152,16 @@ export function installLiquidGlass(doc: Document = document) {
             element.style.setProperty('--glass-rim-image', `url("${pictures.rim}")`);
             element.setAttribute('data-glass-rim', '');
             let filter: SVGElement | null = null;
-            if (refracts) {
+            if (bends) {
                 const id = `liquid-glass-${++next}`;
-                filter = svg('filter', { id, x: '0', y: '0', width: String(width), height: String(height), filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+                const bounds = { x: '0', y: '0', width: String(width), height: String(height) };
+                filter = svg('filter', { id, ...bounds, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+                // Keep blur and displacement in one graph, with explicit bounds
+                // for the live backdrop.
+                filter.appendChild(svg('feGaussianBlur', { ...bounds, in: 'SourceGraphic', stdDeviation: String(blur), result: 'frost' }));
                 for (const [direction, picture] of [['x', pictures.across], ['y', pictures.down]]) {
-                    filter.appendChild(svg('feImage', { href: picture, x: '0', y: '0', width: String(width), height: String(height), preserveAspectRatio: 'none', result: `map-${direction}` }));
-                    filter.appendChild(svg('feDisplacementMap', { in: direction === 'x' ? 'SourceGraphic' : 'bend-x', in2: `map-${direction}`, scale: String(2 * pictures.reach), xChannelSelector: direction === 'x' ? 'R' : 'A', yChannelSelector: direction === 'y' ? 'R' : 'A', result: `bend-${direction}` }));
+                    filter.appendChild(svg('feImage', { href: picture, ...bounds, preserveAspectRatio: 'none', result: `map-${direction}` }));
+                    filter.appendChild(svg('feDisplacementMap', { ...bounds, in: direction === 'x' ? 'frost' : 'bend-x', in2: `map-${direction}`, scale: String(2 * pictures.reach), xChannelSelector: direction === 'x' ? 'R' : 'A', yChannelSelector: direction === 'y' ? 'R' : 'A', result: `bend-${direction}` }));
                 }
                 defs!.appendChild(filter);
                 element.style.setProperty('--glass-optical-filter', `url("#${id}")`);
