@@ -25,6 +25,10 @@ const { title, wide = false, editor = false } = Astro.props;
       <section class="glass admin-panel"><slot /></section>
       <p class="admin-footnote">mcxiaoshan · 站长空间</p>
     </main>
+    <script>
+      import { installLiquidGlass } from '../scripts/glass-material';
+      installLiquidGlass();
+    </script>
   </body>
 </html>
 <style>
