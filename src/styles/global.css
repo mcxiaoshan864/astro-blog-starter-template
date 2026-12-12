@@ -25,6 +25,7 @@ html {
   min-width: 320px;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
+  background: var(--bg);
 }
 body {
   margin: 0;
@@ -37,8 +38,6 @@ body {
     "PingFang SC",
     "Microsoft YaHei",
     sans-serif;
-  background: var(--bg);
-  isolation: isolate;
 }
 body::before {
   content: "";
