@@ -28,7 +28,8 @@ html.dark {
   --indicator-shadow: 0 1px 4px rgb(0 0 0 / .17), inset 0 1px .5px rgb(226 243 255 / .3), inset 0 -1px .5px rgb(144 192 231 / .1);
 }
 
-/* A background layer handles optics; labels and icons are never filtered. */
+/* Backdrop filters sample behind the container and leave its text untouched.
+   Keep them on the host: negative pseudo-elements can lose the page backdrop. */
 .glass,
 .glass-control {
   --material-fill: var(--glass);
@@ -38,6 +39,8 @@ html.dark {
   background: transparent;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--material-blur)) var(--glass-optical-filter, brightness(1)) saturate(var(--glass-saturation));
 }
 .glass {
   --material-fill: var(--panel);
@@ -54,8 +57,6 @@ html.dark {
   background:
     radial-gradient(ellipse at var(--light-x, 28%) var(--light-y, 0%), var(--glass-sheen), transparent 68%),
     var(--material-fill);
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--material-blur)) var(--glass-optical-filter, brightness(1)) saturate(var(--glass-saturation));
 }
 .glass::after,
 .glass-control::after {
@@ -103,6 +104,6 @@ html.dark {
 }
 .liquid-glass-filters { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 @media (forced-colors: active) {
-  .glass, .glass-control { background: Canvas; border-color: ButtonText; box-shadow: none; }
+  .glass, .glass-control { background: Canvas; border-color: ButtonText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass::before, .glass::after, .glass-control::before, .glass-control::after { display: none; }
 }
