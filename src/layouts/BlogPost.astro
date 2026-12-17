@@ -1,8 +1,6 @@
 ---
-import { fade } from "astro:transitions";
-import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import SiteLayout from "./SiteLayout.astro";
+import UiIcon from "../components/UiIcon.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 interface Props { title:string; description:string; pubDate:Date; updatedDate?:Date; heroImage?:string; author?:string; previewId?:string }
 const {
@@ -17,18 +15,9 @@ const {
 const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead title={title} description={description} image={heroImage} router={!previewId} />
-    {previewId && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="author" content={author} />
-  </head>
-  <body>
-    <Header />
-    <main transition:name="page-content" transition:animate={fade({ duration: "0.28s" })} id="main" class="reading">
-      <a class="back-link" href={previewId ? `/admin/journal/edit/${previewId}/` : isAbout ? "/" : "/blog/"}>
-        ← {previewId ? "返回编辑 · 这是私密草稿预览" : isAbout ? "返回首页" : "所有日志"}
+<SiteLayout {title} {description} image={heroImage} router={!previewId} {author} privatePreview={!!previewId} pageClass="reading">
+      <a class="back-link glass-control button" href={previewId ? `/admin/journal/edit/${previewId}/` : isAbout ? "/" : "/blog/"}>
+        <UiIcon name="back" /> {previewId ? "返回编辑 · 这是私密草稿预览" : isAbout ? "返回首页" : "所有日志"}
       </a>
       <article class="glass">
         <div class="article-heading">
@@ -61,33 +50,36 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
           <slot />
         </div>
         <div class="article-end">
-          <span>✦</span> 感谢你读到这里。<a href="/blog/">继续探索 ↗</a>
+          <span>✦</span> 感谢你读到这里。<a class="glass-control button" href="/blog/"><span data-en="Keep exploring" data-tw="繼續探索">继续探索</span><UiIcon name="arrow" /></a>
         </div>
       </article>
-    </main>
-    <Footer />
-  </body>
-</html>
+</SiteLayout>
 <style>
-  .reading {
-    max-width: 880px;
+  :global(main.reading) {
+    max-width: 940px;
   }
   .back-link {
-    display: inline-block;
+    display: inline-flex;
+    min-height:44px;
+    padding:10px 19px;
+    gap:10px;
     text-decoration: none;
     font-size: 0.85rem;
     margin-bottom: 24px;
     color: var(--text-muted);
   }
   article {
-    border-radius: 32px;
+    border-radius: 38px;
     overflow: hidden;
+    --material-fill: var(--panel);
   }
   .article-heading {
-    padding: 44px 48px 30px;
+    padding: 45px 52px 34px;
+    border-bottom:1px solid var(--line);
   }
   .article-heading h1 {
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-size: clamp(1.85rem, 4vw, 3.25rem);
+    overflow-wrap:anywhere;
     line-height: 1.4;
   }
   .article-description {
@@ -107,7 +99,7 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     object-fit: cover;
   }
   .prose {
-    padding: 36px 48px;
+    padding: 36px 52px;
     overflow-wrap: anywhere;
     line-height: 1.95;
   }
@@ -151,7 +143,7 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     padding: 8px 12px;
   }
   .article-end {
-    margin: 0 48px;
+    margin: 0 52px;
     padding: 24px 0;
     border-top: 1px solid var(--line);
     font-size: 0.8rem;
@@ -166,10 +158,11 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
   .article-end a {
     margin-left: auto;
     text-decoration: none;
+    font-size:.75rem;min-height:42px;padding:10px 17px;gap:10px;
   }
   @media (max-width: 700px) {
     article {
-      border-radius: 24px;
+      border-radius: 30px;
     }
     .article-heading {
       padding: 30px 24px;

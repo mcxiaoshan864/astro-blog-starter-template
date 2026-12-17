@@ -1,0 +1,19 @@
+---
+import LinkIcon from './LinkIcon.astro';
+import UiIcon from './UiIcon.astro';
+const links = [
+  { name: 'bilibili' as const, label: 'Bilibili', url: 'https://space.bilibili.com/3493093791763273' },
+  { name: 'x' as const, label: 'X', url: 'https://x.com/mcxiaoshan' },
+  { name: 'github' as const, label: 'GitHub', url: 'https://github.com/mcxiaoshan864' },
+];
+---
+<div class="social-links">
+  {links.map(link => <a class="glass-control social-link" href={link.url} target="_blank" rel="noopener noreferrer"><LinkIcon name={link.name} /><span>{link.label}</span><UiIcon name="arrow" /></a>)}
+</div>
+<style>
+  .social-links{display:flex;gap:8px;flex-wrap:wrap}
+  .social-link{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;min-height:42px;border-radius:999px;text-decoration:none;font-size:.8rem;font-weight:550}
+  .social-link :global(.ui-icon){width:12px;height:12px;opacity:.68}
+  .social-link :global(.link-icon){width:18px;height:18px}
+  @media(max-width:480px){.social-link{padding:10px 12px;gap:7px}.social-link :global(.ui-icon){display:none}}
+</style>

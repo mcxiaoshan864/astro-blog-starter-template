@@ -1,9 +1,7 @@
 ---
 export const prerender = false;
-import { fade } from "astro:transitions";
-import BaseHead from "../../components/BaseHead.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import UiIcon from "../../components/UiIcon.astro";
 import PostCard from "../../components/PostCard.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../../consts";
 import { listPublicEntries, type PublicEntry } from '../../server/journal';
@@ -14,15 +12,9 @@ catch { unavailable=true; Astro.response.status=503; }
 Astro.response.headers.set('Cache-Control','no-store');
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead title={`日志 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-  </head>
-  <body>
-    <Header />
-    <main transition:name="page-content" transition:animate={fade({ duration: "0.28s" })} id="main" class="journal">
-      <div class="page-heading">
+<SiteLayout title={`日志 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} pageClass="journal">
+      <div class="journal-heading">
+        <div class="page-heading">
         <p class="eyebrow">Journal / {String(count).padStart(2, "0")}</p>
         <h1 data-en="A few words, now and then." data-tw="得閒，寫吓嘢。">
           偶尔，写点什么。
@@ -33,15 +25,17 @@ Astro.response.headers.set('Cache-Control','no-store');
         >
           记录走过的路，和路上那些有意思的小事。
         </p>
+        </div>
+        <div class="glass-control count-badge" data-scene-lens><UiIcon name="journal" /><strong>{String(count).padStart(2,"0")}</strong><span data-en="entries" data-tw="篇日誌">篇日志</span></div>
       </div>
       {unavailable ? <p class="muted" role="status">日志暂时无法读取，请稍后再来。</p> : posts.length ? (
         <section class="post-list" aria-label="所有日志">
-          {posts.map((post) => (
-            <PostCard post={post} />
+          {posts.map((post,index) => (
+            <PostCard post={post} featured={page===1 && index===0} />
           ))}
         </section>
       ) : (
-        <section class="empty-state">
+        <section class="glass empty-state">
           <svg
             viewBox="0 0 40 40"
             fill="none"
@@ -72,18 +66,15 @@ Astro.response.headers.set('Cache-Control','no-store');
         </section>
       )}
       {count > 20 && <nav class="pagination" aria-label="日志翻页">{page > 1 && <a class="button glass-control" href={`?page=${page-1}`}>← 上一页</a>}{count > page * 20 && <a class="button glass-control" href={`?page=${page+1}`}>下一页 →</a>}</nav>}
-    </main>
-    <Footer />
-  </body>
-</html>
+</SiteLayout>
 <style>
-  .pagination { display:flex; justify-content:center; gap:16px; margin-top:36px; }
-  .journal {
-    min-height: calc(100svh - 190px);
-  }
-  @media (max-width: 700px) {
-    .journal {
-      min-height: calc(100svh - 240px);
-    }
-  }
+  :global(main.journal){min-height:calc(100vh - 170px)}
+  .journal-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:15px}
+  .journal-heading .page-heading{padding:15px 0 23px}
+  .journal-heading .page-heading p:last-child{margin:0}
+  .count-badge{display:flex;align-items:center;gap:10px;padding:14px 21px;border-radius:999px;flex-shrink:0;font-size:.78rem;color:var(--text-muted)}
+  .count-badge strong{font-size:1.25rem;font-weight:600;color:var(--text-main);font-variant-numeric:tabular-nums}
+  .pagination{display:flex;justify-content:center;gap:16px;margin-top:32px}
+  .empty-state{padding:36px;border-radius:32px;max-width:none}
+  @media(max-width:640px){.journal-heading{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:20px}.journal-heading .page-heading{padding:6px 0 12px}.count-badge{padding:9px 16px}.empty-state{padding:28px}}
 </style>

@@ -20,14 +20,14 @@ const bezel = (() => {
     return profile.map(value => value / maximum);
 })();
 /** Grayscale X/Y maps avoid wide-gamut colour conversion changing the bend. */
-export function createGlassMaps(shape: GlassShape, density = 1) {
+export function createGlassMaps(shape: GlassShape, density = 1, deep = false) {
     const { width, height } = shape;
     const radius = clamp(shape.radius, 0, Math.min(width, height) / 2);
     const columns = Math.max(1, Math.round(width * density)), rows = Math.max(1, Math.round(height * density));
     const across = new Uint8ClampedArray(columns * rows * 4), down = new Uint8ClampedArray(across.length), rim = new Uint8ClampedArray(across.length);
     across.fill(128);
     down.fill(128);
-    const depth = Math.min(Math.min(width, height) * .24, 22), round = Math.max(radius, depth), reach = Math.min(depth * .9, 18);
+    const depth = Math.min(Math.min(width, height) * (deep ? .30 : .24), deep ? 46 : 22), round = Math.max(radius, depth), reach = Math.min(depth * .9, deep ? 36 : 18);
     for (let row = 0; row < rows; row++)
         for (let column = 0; column < columns; column++) {
             const x = (column + .5) / columns * width - width / 2, y = (row + .5) / rows * height - height / 2;
@@ -72,6 +72,7 @@ export function installLiquidGlass(doc: Document = document) {
     if (!win || !win.ResizeObserver || !win.MutationObserver)
         return;
     const selector = '.glass-control, .post-card';
+    const sceneSupported = win.CSS?.supports('filter', 'url("#glass")');
     const reduced = win.matchMedia('(prefers-reduced-transparency: reduce)');
     const contrast = win.matchMedia('(prefers-contrast: more)');
     // As in Glisse, only Chromium supports SVG filters on the live DOM backdrop.
@@ -99,7 +100,29 @@ export function installLiquidGlass(doc: Document = document) {
         known.delete(element);
         element.style.removeProperty('--glass-optical-filter');
         element.style.removeProperty('--glass-rim-image');
+        element.style.removeProperty('--glass-scene-filter');
+        element.removeAttribute('data-glass-scene');
+        for (const key of ['--scene-width','--scene-height','--scene-x','--scene-y']) element.style.removeProperty(key);
         element.removeAttribute('data-glass-rim');
+    };
+    let positionFrame = 0;
+    const positionScene = () => {
+        positionFrame = 0;
+        if (doc.hidden) return;
+        const width = doc.documentElement.clientWidth || win.innerWidth;
+        const height = win.innerHeight;
+        const surfaces = [...known.keys()].filter(element => element.hasAttribute('data-glass-scene') && element.isConnected);
+        // Read positions together, then write. Scroll never regenerates maps.
+        const positions = surfaces.map(element => ({element, rect: element.getBoundingClientRect()}));
+        for (const {element, rect} of positions) {
+            element.style.setProperty('--scene-width', width + 'px');
+            element.style.setProperty('--scene-height', height + 'px');
+            element.style.setProperty('--scene-x', -rect.left + 'px');
+            element.style.setProperty('--scene-y', -rect.top + 'px');
+        }
+    };
+    const schedulePosition = () => {
+        if (!positionFrame) positionFrame = win.requestAnimationFrame(positionScene);
     };
     const refresh = () => {
         frame = 0;
@@ -121,22 +144,25 @@ export function installLiquidGlass(doc: Document = document) {
         for (const element of doc.querySelectorAll<HTMLElement>(selector)) {
             resize.observe(element);
             const style = win.getComputedStyle(element), width = element.offsetWidth, height = element.offsetHeight;
-            if (width < 8 || height < 8 || width * height > 180000) {
+            if (width < 8 || height < 8 || width * height > 240000) {
                 clear(element);
                 continue;
             }
-            const radius = clamp(parseFloat(style.borderTopLeftRadius) || 0, 0, Math.min(width, height) / 2);
+            const corner = style.borderTopLeftRadius;
+            const radius = clamp(corner.endsWith('%') ? Math.min(width,height)*parseFloat(corner)/100 : parseFloat(corner) || 0, 0, Math.min(width, height) / 2);
             const density = Math.min(win.devicePixelRatio || 1, 2, 900 / width, 400 / height);
             // Reading surfaces retain native frosting; small controls carry the lens.
-            const bends = refracts && element.classList.contains('glass-control');
+            const scene = !!sceneSupported && element.hasAttribute('data-scene-lens');
+            const deep = element.dataset.glassDepth === 'deep';
+            const bends = scene || (refracts && element.classList.contains('glass-control') && !element.closest('.glass'));
             const blur = parseFloat(style.getPropertyValue('--material-blur')) || 3;
-            const key = [width, height, radius, density.toFixed(2), bends, blur].join(':');
+            const key = [width, height, radius, density.toFixed(2), bends, blur, scene, deep].join(':');
             if (known.get(element)?.key === key)
                 continue;
             clear(element);
             let pictures = cache.get(key);
             if (!pictures) {
-                const maps = createGlassMaps({ width, height, radius }, density);
+                const maps = createGlassMaps({ width, height, radius }, density, deep);
                 const canvas = doc.createElement('canvas');
                 canvas.width = maps.columns;
                 canvas.height = maps.rows;
@@ -164,10 +190,14 @@ export function installLiquidGlass(doc: Document = document) {
                     filter.appendChild(svg('feDisplacementMap', { ...bounds, in: direction === 'x' ? 'frost' : 'bend-x', in2: `map-${direction}`, scale: String(2 * pictures.reach), xChannelSelector: direction === 'x' ? 'R' : 'A', yChannelSelector: direction === 'y' ? 'R' : 'A', result: `bend-${direction}` }));
                 }
                 defs!.appendChild(filter);
-                element.style.setProperty('--glass-optical-filter', `url("#${id}")`);
+                if(scene) {
+                    element.style.setProperty('--glass-scene-filter', `url("#${id}")`);
+                    element.setAttribute('data-glass-scene','');
+                } else element.style.setProperty('--glass-optical-filter', `url("#${id}")`);
             }
             known.set(element, { key, filter });
         }
+        positionScene();
     };
     const schedule = () => { if (!frame)
         frame = win.requestAnimationFrame(() => { try {
@@ -188,6 +218,10 @@ export function installLiquidGlass(doc: Document = document) {
     doc.addEventListener('astro:page-load', schedule);
     doc.addEventListener('visibilitychange', schedule);
     win.addEventListener('pageshow', schedule);
+    win.addEventListener('scroll', schedulePosition, {passive:true});
+    win.addEventListener('resize', schedule);
+    win.addEventListener('lang-changed', schedule);
+    doc.addEventListener('astro:after-swap', schedule);
     reduced.addEventListener('change', schedule);
     contrast.addEventListener('change', schedule);
     void doc.fonts?.ready.then(schedule);

@@ -1,7 +1,10 @@
 ---
 import "../styles/global.css";
+import UiIcon from "../components/UiIcon.astro";
 interface Props { title: string; wide?: boolean; editor?:boolean }
 const { title, wide = false, editor = false } = Astro.props;
+const signedIn=!!Astro.locals.adminSession;
+const path=Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -18,10 +21,15 @@ const { title, wide = false, editor = false } = Astro.props;
   </head>
   <body>
     <header class="admin-header">
-      <a class="wordmark" href="/">mcxiaoshan<span>.ccwu.cc</span></a>
-      <a class="return-link" href="/">返回网站 ↗</a>
+      <a class="wordmark" href="/"><span class="admin-mark"><UiIcon name="sparkle" /></span><span>mcxiaoshan<small>站长空间</small></span></a>
+      <a class="return-link glass-control button" href="/" data-scene-lens>返回网站 <UiIcon name="arrow" /></a>
     </header>
     <main class:list={["admin-main", { wide, editor }]} id="main">
+      {signedIn && <nav class="workspace-nav glass-control" aria-label="后台导航" data-scene-lens>
+        <a href="/admin/" class:list={[{active:path==='/admin/'}]}><UiIcon name="home" />概览</a>
+        <a href="/admin/journal/" class:list={[{active:path.startsWith('/admin/journal/')}]}><UiIcon name="journal" />日志</a>
+        <a href="/admin/guestbook/" class:list={[{active:path.startsWith('/admin/guestbook/')}]}><UiIcon name="message" />留言</a>
+      </nav>}
       <section class="glass admin-panel"><slot /></section>
       <p class="admin-footnote">mcxiaoshan · 站长空间</p>
     </main>
@@ -32,20 +40,24 @@ const { title, wide = false, editor = false } = Astro.props;
   </body>
 </html>
 <style>
-  .admin-header { width: min(1320px, calc(100% - 80px)); margin: 34px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .wordmark { text-decoration: none; font-size: .95rem; font-weight: 600; letter-spacing: -.03em; }
-  .wordmark span { opacity: .55; font-weight: 400; }
-  .return-link { text-decoration: none; color: var(--text-muted); font-size: .8rem; }
-  .admin-main { width: min(464px, calc(100% - 48px)); padding: 75px 0 40px; }
-  .admin-main.wide { width: min(640px, calc(100% - 48px)); }
-  .admin-main.editor { width: min(1080px, calc(100% - 48px)); padding-top:45px; }
-  .admin-panel { padding: 40px; border-radius: 32px; overflow: hidden; }
+  .admin-header { width:min(1320px,calc(100% - 56px)); margin:22px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .wordmark { display:flex;gap:11px;align-items:center;text-decoration:none;font-size:1rem;font-weight:650;letter-spacing:-.03em;line-height:1.25 }
+  .wordmark small{display:block;color:var(--text-muted);font-size:.68rem;font-weight:400;margin-top:4px}
+  .admin-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,var(--glass-edge),var(--glass-edge-cool));border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);color:var(--accent)}
+  .workspace-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:999px;padding:5px;margin:0 auto 20px;max-width:440px}
+  .workspace-nav a{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:10px;color:var(--text-muted);font-size:.82rem;text-decoration:none}
+  .workspace-nav a.active{background:var(--active);box-shadow:var(--indicator-shadow);color:var(--text-main);font-weight:600}
+  .return-link { text-decoration: none; color: var(--text-muted); font-size: .8rem; min-height:42px; padding:11px 18px;gap:10px;}
+  .admin-main { width:min(480px,calc(100% - 32px)); padding:64px 0 38px; }
+  .admin-main.wide { width:min(780px,calc(100% - 32px)); }
+  .admin-main.editor { width:min(1180px,calc(100% - 32px)); padding-top:45px; }
+  .admin-panel { padding: 40px; border-radius: 38px; overflow: hidden; }
   .admin-footnote { text-align: center; color: var(--text-muted); font-size: .7rem; margin: 24px 0 0; }
   .admin-panel :global(h1) { font-size: 2.15rem; margin-bottom: 16px; }
   .admin-panel :global(.intro) { color: var(--text-muted); font-size: .9rem; margin-bottom: 28px; }
   .admin-panel :global(.eyebrow) { margin-bottom: 20px; }
   .admin-panel :global(label) { display: block; font-size: .8rem; margin: 20px 0 8px; }
-  .admin-panel :global(input), .admin-panel :global(textarea) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; background: var(--glass); color: var(--text-main); font: inherit; font-size: 1rem; }
+  .admin-panel :global(input), .admin-panel :global(textarea) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 24px; padding: 13px 15px; background: var(--field-fill); color: var(--text-main); font: inherit; font-size: 1rem; }
   .admin-panel :global(input) {
     -webkit-appearance: none;
     appearance: none;
@@ -58,8 +70,9 @@ const { title, wide = false, editor = false } = Astro.props;
   .admin-panel :global(input:focus-visible), .admin-panel :global(textarea:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .admin-panel :global(input[readonly]) { color: var(--text-muted); }
   .admin-panel :global(.submit) { width: 100%; margin-top: 28px; gap: 12px; color: var(--text-main); }
+  .admin-panel :global(.submit.primary-action) { color:var(--filled-text); }
   .admin-panel :global(button:disabled) { cursor: default; opacity: .55; }
-  .admin-panel :global(.notice) { padding: 14px 16px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); color: var(--text-muted); font-size: .85rem; margin: 20px 0; }
+  .admin-panel :global(.notice) { padding: 14px 16px; border-radius: 24px; background: var(--glass); border: 1px solid var(--line); color: var(--text-muted); font-size: .85rem; margin: 20px 0; }
   .admin-panel :global(.error) { color: #9c2525; background: #f9c5b82e; }
   .admin-panel :global(.notice.error) {
     border-radius: 999px;
@@ -74,9 +87,9 @@ const { title, wide = false, editor = false } = Astro.props;
   .admin-panel :global(.reveal) { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; border-radius: 999px; padding: 7px 10px; background: transparent; color: var(--text-muted); font-size: .75rem; }
   @media (max-width: 700px) {
     .admin-header { width: calc(100% - 48px); margin-top: 26px; }
-    .wordmark span { display: none; }
+    .admin-header {width:calc(100% - 32px)}
     .admin-main { padding-top: 55px; }
-    .admin-panel { padding: 28px 24px; border-radius: 28px; }
+    .admin-panel { padding: 28px 22px; border-radius: 32px; }
     .admin-panel :global(h1) { font-size: 1.9rem; }
   }
 </style>

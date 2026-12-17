@@ -1,5 +1,6 @@
 ---
 export const prerender = false;
+import UiIcon from "../../components/UiIcon.astro";
 import AdminLayout from "../../layouts/AdminLayout.astro";
 // Middleware authenticates before this page renders; keep an explicit guard as well.
 const session = Astro.locals.adminSession;
@@ -16,15 +17,22 @@ const expiry = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", mon
     <div><dt>身份</dt><dd>唯一管理员</dd></div>
     <div><dt>本次登录有效至</dt><dd>{expiry}（北京时间）</dd></div>
   </dl>
-  <a class="button glass-control submit" href="/admin/journal/">日志管理 <span aria-hidden="true">↗</span></a>
-  <p class="hint">在线写作，导入 TXT、DOC 或 DOCX，预览并发布。</p>
-  <a class="button glass-control submit" href="/admin/guestbook/">留言管理 <span aria-hidden="true">↗</span></a>
-  <p class="hint">查看待审核留言，公开、回复或删除。</p>
+  <div class="admin-actions">
+    <a class="glass-control workspace-card" href="/admin/journal/"><UiIcon name="journal" /><h2>日志管理</h2><p>在线写作、导入文档与发布。</p><UiIcon name="arrow" /></a>
+    <a class="glass-control workspace-card" href="/admin/guestbook/"><UiIcon name="message" /><h2>留言管理</h2><p>审核、回复与管理留言。</p><UiIcon name="arrow" /></a>
+  </div>
   <form method="POST" action="/admin/logout/">
     <button class="button glass-control submit" type="submit">退出登录 <span aria-hidden="true">↗</span></button>
   </form>
 </AdminLayout>
 <style>
+  .admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .workspace-card{display:block;padding:23px;border-radius:28px;text-decoration:none}
+  .workspace-card> :global(svg){color:var(--accent);width:24px;height:24px;margin-bottom:20px}
+  .workspace-card> :global(svg:last-child){margin:14px 0 0 auto;width:17px;height:17px}
+  .workspace-card h2{font-size:1.2rem;margin:0 0 10px}
+  .workspace-card p{font-size:.8rem;color:var(--text-muted);margin:0;line-height:1.8}
+  @media(max-width:520px){.admin-actions{grid-template-columns:1fr}}
   .status { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 24px; font-size: .75rem; color: var(--text-muted); }
   .status span { width: 7px; height: 7px; border-radius: 50%; background: #42897a; }
   dl { margin: 30px 0; }
