@@ -1,103 +1,109 @@
-/* Glisse-inspired materials. See THIRD_PARTY_NOTICES.md. */
+/* Material study adapted from Glisse (MIT). See THIRD_PARTY_NOTICES.md. */
 :root {
-  --scene-image: url('/scene-day.svg');
-  --glass: rgb(250 252 255 / .23);
-  --glass-border: rgb(255 255 255 / .63);
-  --glass-sheen: rgb(255 255 255 / .40);
+  --glass: rgb(247 252 255 / .22);
+  --glass-border: rgb(25 55 78 / .12);
+  --glass-sheen: rgb(255 255 255 / .36);
   --glass-glow: rgb(255 255 255 / .32);
-  --glass-edge: rgb(255 255 255 / .94);
-  --glass-edge-cool: rgb(82 105 178 / .29);
-  --glass-rim-opacity: .95;
-  --glass-saturation: 1.35;
-  --glass-shadow: 0 1px 2px #344d8010, 0 8px 22px -12px #1e3f8055, inset 0 1px 1px #ffffffb8, inset 0 -1px 1px #304d7f18;
-  --panel: rgb(246 249 255 / .70);
-  --panel-sheen: rgb(255 255 255 / .35);
-  --feature-tint: rgb(244 248 255 / .43);
-  --indicator-shadow: 0 2px 7px #263e6624,inset 0 1px 1px #fff,inset 0 -1px 1px #6381b322;
-  --field-fill: rgb(237 243 252 / .66);
-  --solid-panel: #f1f5fc;
-  --filled: #244b93;
-  --filled-text: #fff;
+  --glass-edge: rgb(255 255 255 / .78);
+  --glass-edge-cool: rgb(70 126 165 / .2);
+  --glass-rim-opacity: .55;
+  --glass-saturation: 1.65;
+  --glass-shadow: 0 1px 3px rgb(25 50 70 / .07), 0 8px 20px -12px rgb(25 50 70 / .2), inset 0 0 0 .5px rgb(255 255 255 / .16);
+  --panel: rgb(247 251 254 / .7);
+  --panel-sheen: rgb(255 255 255 / .18);
+  --indicator-shadow: 0 1px 3px rgb(25 50 70 / .08), inset 0 1px .5px rgb(255 255 255 / .88), inset 0 -1px .5px rgb(255 255 255 / .24);
 }
 html.dark {
-  --scene-image: url('/scene-night.svg');
-  --glass: rgb(31 49 80 / .30);
-  --glass-border: rgb(209 225 255 / .22);
-  --glass-sheen: rgb(221 233 255 / .12);
-  --glass-glow: rgb(176 205 255 / .18);
-  --glass-edge: rgb(219 235 255 / .72);
-  --glass-edge-cool: rgb(112 133 226 / .32);
-  --glass-rim-opacity: .65;
-  --glass-saturation: 1.25;
-  --glass-shadow: 0 2px 4px #06102035, 0 12px 30px -16px #030817b0, inset 0 1px 1px #c9ddff23, inset 0 -1px 1px #aacbff0b;
-  --panel: rgb(17 30 54 / .78);
-  --panel-sheen: rgb(190 211 255 / .09);
-  --feature-tint: rgb(12 24 48 / .47);
-  --indicator-shadow: 0 2px 8px #00000030,inset 0 1px 1px #e0eaff44,inset 0 -1px 1px #7096dd24;
-  --field-fill: rgb(11 22 45 / .5);
-  --solid-panel: #192840;
-  --filled: #b6d2ff;
-  --filled-text: #142b55;
+  --glass: rgb(52 78 104 / .23);
+  --glass-border: rgb(220 239 255 / .13);
+  --glass-sheen: rgb(218 237 255 / .075);
+  --glass-glow: rgb(206 233 255 / .16);
+  --glass-edge: rgb(235 247 255 / .46);
+  --glass-edge-cool: rgb(90 155 211 / .17);
+  --glass-rim-opacity: .28;
+  --glass-saturation: 1.5;
+  --glass-shadow: 0 1px 3px rgb(0 0 0 / .15), 0 10px 26px -14px rgb(0 0 0 / .48), inset 0 0 0 .5px rgb(235 245 255 / .04);
+  --panel: rgb(17 34 53 / .76);
+  --panel-sheen: rgb(194 224 255 / .035);
+  --indicator-shadow: 0 1px 4px rgb(0 0 0 / .17), inset 0 1px .5px rgb(226 243 255 / .3), inset 0 -1px .5px rgb(144 192 231 / .1);
 }
-/* The artwork, tint, rim and content are separate layers. Optics never touch text. */
-.glass,.glass-control {
+
+/* Backdrop filters sample behind the container and leave its text untouched.
+   Keep them on the host: negative pseudo-elements can lose the page backdrop. */
+.glass,
+.glass-control {
   --material-fill: var(--glass);
-  --material-blur: 6px;
-  position:relative;
-  isolation:isolate;
-  background:transparent;
-  color:var(--text-main);
-  border:1px solid var(--glass-border);
-  box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:blur(var(--material-blur)) saturate(var(--glass-saturation));
-  backdrop-filter:var(--glass-optical-filter,blur(var(--material-blur))) saturate(var(--glass-saturation));
+  --material-blur: 3px;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: var(--glass-optical-filter, blur(var(--material-blur))) saturate(var(--glass-saturation));
 }
-.glass {--material-fill:var(--panel);--material-blur:25px}
-.glass::before,.glass-control::before{
-  content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(ellipse at var(--light-x,20%) var(--light-y,0%),var(--glass-sheen),transparent 70%),var(--material-fill);
+.glass {
+  --material-fill: var(--panel);
+  --material-blur: 20px;
 }
-.glass::after,.glass-control::after{
-  content:"";position:absolute;inset:-1px;z-index:2;padding:1px;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(145deg,var(--glass-edge),transparent 38%,var(--glass-edge-cool) 65%,var(--glass-edge));
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+.glass::before,
+.glass-control::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at var(--light-x, 28%) var(--light-y, 0%), var(--glass-sheen), transparent 68%),
+    var(--material-fill);
 }
-:is(.glass,.glass-control)[data-glass-rim]::after{
-  padding:0;background:var(--glass-rim-image) center/100% 100% no-repeat;opacity:var(--glass-rim-opacity);-webkit-mask:none;mask:none;
+.glass::after,
+.glass-control::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-edge), transparent 36%, var(--glass-edge-cool) 58%, var(--glass-edge));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
-/* These lenses have a known, same-origin backdrop. Draw it in the glass itself
-   and refract the picture with a regular SVG filter, independent of the browser's
-   live backdrop-filter implementation. */
-[data-glass-scene]{
-  -webkit-backdrop-filter:none;backdrop-filter:none;
+:is(.glass, .glass-control)[data-glass-rim]::after {
+  padding: 0;
+  background: var(--glass-rim-image) center / 100% 100% no-repeat;
+  opacity: var(--glass-rim-opacity);
+  -webkit-mask: none;
+  mask: none;
 }
-[data-glass-scene]::before{
-  background-image:linear-gradient(var(--material-fill),var(--material-fill)),var(--scene-image);
-  background-size:100% 100%,var(--scene-width) var(--scene-height);
-  background-position:0 0,var(--scene-x) var(--scene-y);
-  background-repeat:no-repeat;
-  filter:var(--glass-scene-filter);
+.glass-control {
+  touch-action: manipulation;
+  transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease;
 }
-.glass-control{touch-action:manipulation;transition:transform 280ms cubic-bezier(.2,.8,.2,1),box-shadow 220ms ease}
-@media(hover:hover) and (pointer:fine){
-  .glass-control:hover{box-shadow:var(--glass-shadow),0 8px 24px -12px var(--glass-edge-cool)}
-  .glass-control:not([data-glass-scene]):hover::before{background-color:var(--glass-glow)}
-  .glass-control[data-glass-scene]:hover{--material-fill:var(--feature-tint)}
+@media (hover: hover) and (pointer: fine) {
+  .glass-control:hover {
+    box-shadow: var(--glass-shadow), 0 4px 14px -9px var(--glass-edge-cool);
+  }
+  .glass-control:hover::before {
+    background-color: var(--glass-glow);
+  }
 }
-.glass-control:active:not(:disabled){transform:scale(.975)}
-.glass-control:disabled{cursor:default}
-.primary-action{
-  --material-fill:var(--filled);color:var(--filled-text);--glass-border:var(--glass-edge);--glass-sheen:#ffffff20;
+.glass-control:active:not(:disabled) { transform: scale(.98); }
+.glass-control:disabled { cursor: default; }
+
+/* Fields keep their native semantics and existing capsule/textarea radii. */
+:where(.admin-panel, .guestbook) :where(input:not([type="hidden"]):not([type="file"]), textarea),
+.search-field {
+  box-shadow: inset 0 1px .5px var(--glass-sheen), 0 1px 2px rgb(20 45 70 / .035);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
 }
-.primary-action[data-glass-scene]:hover{--material-fill:var(--filled)}
-.primary-action:hover{color:var(--filled-text)}
-:where(.admin-panel,.guestbook) :where(input:not([type="hidden"]):not([type="file"]),textarea),.search-field{
-  box-shadow:inset 0 1px 2px #152b5020,inset 0 -1px 1px var(--glass-sheen);
-  -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
-}
-.liquid-glass-filters{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-@media(forced-colors:active){
-  .glass,.glass-control{background:Canvas!important;color:CanvasText!important;border-color:ButtonText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .glass::before,.glass::after,.glass-control::before,.glass-control::after{display:none}
+.liquid-glass-filters { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+@media (forced-colors: active) {
+  .glass, .glass-control { background: Canvas; border-color: ButtonText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass::before, .glass::after, .glass-control::before, .glass-control::after { display: none; }
 }

@@ -28,8 +28,7 @@ export function initSite(doc: Document = document): void {
     if (select) select.value = selectedLanguage;
     page.querySelectorAll<HTMLElement>("[data-nav]").forEach(el => {
       const key = el.dataset.nav as keyof typeof words[Language];
-      const label = el.querySelector?.("[data-nav-label]") || el;
-      label.textContent = words[selectedLanguage][key];
+      el.textContent = words[selectedLanguage][key];
     });
     page.querySelectorAll<HTMLElement>("[data-en]").forEach(el => {
       if (!originalText.has(el)) originalText.set(el, el.textContent || "");

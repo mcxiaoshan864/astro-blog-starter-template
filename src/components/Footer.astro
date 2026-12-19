@@ -2,7 +2,7 @@
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
+<footer>
   <span>© {year} mcxiaoshan</span>
   <span
     class="site-note"
@@ -14,13 +14,12 @@ const year = new Date().getFullYear();
 </footer>
 <style>
   footer {
-    width: min(1180px, calc(100% - 72px));
+    width: min(1320px, calc(100% - 80px));
     margin: auto;
     display: flex;
     gap: 28px;
     align-items: center;
-    padding: 20px 0 24px;
-    border-top: 1px solid var(--line);
+    padding: 30px 0;
     font-size: 0.68rem;
     letter-spacing: 0.03em;
     color: var(--text-muted);
@@ -30,7 +29,7 @@ const year = new Date().getFullYear();
   }
   @media (max-width: 700px) {
     footer {
-      width: calc(100% - 32px);
+      width: calc(100% - 48px);
       gap: 18px;
       font-size: 0.6rem;
     }

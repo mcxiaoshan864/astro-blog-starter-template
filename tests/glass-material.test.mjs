@@ -75,24 +75,3 @@ test('accessibility preferences remove optics and non-Chromium browsers keep the
     installLiquidGlass(fallback.doc);await fallback.flush();assert.equal(fallback.doc.querySelectorAll('filter').length,0);assert.equal(fallback.doc.querySelector('button').hasAttribute('data-glass-rim'),true);assert.equal(fallback.encodes(),1);
   }finally{env.dom.window.close();fallback.dom.window.close();}
 });
-
-test('a drawn scene uses SVG optics even outside Chromium and follows scrolling without re-encoding maps',async()=>{
-  const env=environment(false);try{
-    const {doc,win,flush}=env,button=doc.querySelector('button');
-    button.setAttribute('data-scene-lens','');button.dataset.glassDepth='deep';
-    let y=90;button.getBoundingClientRect=()=>({left:20,top:y,width:160,height:52});
-    installLiquidGlass(doc);await flush();
-    assert.ok(button.hasAttribute('data-glass-scene'));
-    assert.equal(button.style.getPropertyValue('--glass-optical-filter'),'');
-    assert.ok(button.style.getPropertyValue('--glass-scene-filter').startsWith('url('));
-    assert.equal(button.style.getPropertyValue('--scene-x'),'-20px');
-    assert.equal(button.style.getPropertyValue('--scene-y'),'-90px');
-    assert.equal(env.encodes(),3);
-    y=65;win.dispatchEvent(new win.Event('scroll'));await flush();
-    assert.equal(button.style.getPropertyValue('--scene-y'),'-65px');
-    assert.equal(env.encodes(),3);
-    env.media.get('(prefers-reduced-transparency: reduce)').change(true);await flush();
-    assert.equal(button.hasAttribute('data-glass-scene'),false);
-    assert.equal(button.style.getPropertyValue('--glass-scene-filter'),'');
-  }finally{env.dom.window.close();}
-});

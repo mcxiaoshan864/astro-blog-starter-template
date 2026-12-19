@@ -16,7 +16,6 @@ if (Astro.request.method === "POST") {
 }
 ---
 <AdminLayout title="站长登录">
-  <div class="login-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg></div>
   <p class="eyebrow">A space of your own</p>
   <h1>欢迎回来。</h1>
   <p class="intro">登录后，继续照顾你的小站。</p>
@@ -31,12 +30,10 @@ if (Astro.request.method === "POST") {
       <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" disabled={!configured} />
       <button class="reveal" type="button" aria-controls="password" aria-label="显示密码" aria-pressed="false" disabled={!configured}>显示</button>
     </div>
-    <button class="button glass-control submit primary-action" type="submit" disabled={!configured}><span>登录</span><span aria-hidden="true">→</span></button>
+    <button class="button glass-control submit" type="submit" disabled={!configured}><span>登录</span><span aria-hidden="true">→</span></button>
   </form>
   <p class="hint">仅供站长使用 · 登录状态保留 8 小时</p>
   <script>
     import "../../scripts/admin-ui";
   </script>
 </AdminLayout>
-
-<style>.login-mark{display:grid;place-items:center;width:60px;height:60px;border-radius:22px;border:1px solid var(--glass-border);background:linear-gradient(135deg,var(--glass-edge),var(--glass-edge-cool));box-shadow:var(--glass-shadow);color:var(--accent);margin-bottom:24px}</style>
