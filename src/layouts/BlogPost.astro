@@ -69,22 +69,25 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     color: var(--text-muted);
   }
   article {
-    border-radius: 38px;
+    border-radius: var(--site-radius);
     overflow: hidden;
     --material-fill: var(--panel);
   }
   .article-heading {
-    padding: 45px 52px 34px;
-    border-bottom:1px solid var(--line);
+    padding: var(--site-padding);
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(122deg, var(--site-tint), transparent 94%);
   }
   .article-heading h1 {
-    font-size: clamp(1.85rem, 4vw, 3.25rem);
+    color: var(--site-ink);
+    font-size: clamp(1.85rem, 5vw, 3.7rem);
     overflow-wrap:anywhere;
     line-height: 1.4;
   }
   .article-description {
     color: var(--text-muted);
     font-size: 0.95rem;
+    max-width: 65ch;
   }
   .article-meta {
     display: flex;
@@ -99,7 +102,9 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     object-fit: cover;
   }
   .prose {
-    padding: 36px 52px;
+    max-width: 76ch;
+    margin: auto;
+    padding: clamp(30px, 5vw, 54px) var(--site-padding);
     overflow-wrap: anywhere;
     line-height: 1.95;
   }
@@ -143,7 +148,7 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     padding: 8px 12px;
   }
   .article-end {
-    margin: 0 52px;
+    margin: 0 var(--site-padding);
     padding: 24px 0;
     border-top: 1px solid var(--line);
     font-size: 0.8rem;
@@ -161,18 +166,10 @@ const isAbout = Astro.url.pathname.replace(/\/$/, "") === "/about";
     font-size:.75rem;min-height:42px;padding:10px 17px;gap:10px;
   }
   @media (max-width: 700px) {
-    article {
-      border-radius: 30px;
-    }
-    .article-heading {
-      padding: 30px 24px;
-    }
     .prose {
-      padding: 24px;
       font-size: 0.95rem;
     }
     .article-end {
-      margin: 0 24px;
       flex-wrap: wrap;
     }
     .article-heading h1 {

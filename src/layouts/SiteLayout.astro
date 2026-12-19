@@ -3,6 +3,7 @@ import { fade } from 'astro:transitions';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import '../styles/public-site.css';
 interface Props { title:string; description:string; image?:string; pageClass?:string; router?:boolean; author?:string; privatePreview?:boolean }
 const {title,description,image,pageClass,router=true,author,privatePreview=false}=Astro.props;
 ---
@@ -13,7 +14,7 @@ const {title,description,image,pageClass,router=true,author,privatePreview=false
     {privatePreview && <meta name="robots" content="noindex, nofollow" />}
     {author && <meta name="author" content={author} />}
   </head>
-  <body>
+  <body class="public-site">
     <Header />
     <main id="main" class={pageClass} transition:name="page-content" transition:animate={fade({duration:'0.28s'})}>
       <slot />

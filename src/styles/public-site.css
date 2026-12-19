@@ -1,0 +1,48 @@
+.public-site {
+  --site-width: 1180px;
+  --site-gutter: clamp(16px, 4vw, 48px);
+  --site-frame: min(var(--site-width), calc(100% - 2 * var(--site-gutter)));
+  --site-radius: clamp(24px, 3vw, 36px);
+  --site-radius-inner: calc(var(--site-radius) - 8px);
+  --site-padding: clamp(22px, 5vw, 64px);
+  --site-gap: clamp(12px, 2vw, 22px);
+  --site-tint: rgb(219 244 240 / .84);
+  --site-ink: #123a40;
+  --site-accent: #00746e;
+}
+
+html.dark .public-site {
+  --site-tint: rgb(19 54 61 / .83);
+  --site-ink: #e3faf8;
+  --site-accent: #93d9cb;
+}
+
+.public-site > main {
+  width: var(--site-frame);
+  padding-block: clamp(26px, 4vw, 56px) clamp(40px, 6vw, 76px);
+}
+
+.public-site .site-masthead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: var(--site-padding);
+  border-radius: var(--site-radius);
+  --material-fill: var(--site-tint);
+  color: var(--site-ink);
+}
+
+.site-masthead .page-heading {
+  padding: 0;
+}
+
+.site-masthead .page-heading h1 {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.site-masthead .page-heading p:last-child {
+  margin-bottom: 0;
+}
